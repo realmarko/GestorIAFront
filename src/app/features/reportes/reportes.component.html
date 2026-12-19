@@ -1,0 +1,76 @@
+<div class="page-header">
+  <h1>Reportes</h1>
+  <p class="subtitle">Resumen general de cumplimiento documental</p>
+</div>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+@if (resumen(); as r) {
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon green">🏬</div>
+      <div>
+        <div class="kpi-value">{{ r.sucursalesTotales }}</div>
+        <div class="kpi-label">Sucursales totales</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon blue">📄</div>
+      <div>
+        <div class="kpi-value">{{ r.permisosVigentes }}</div>
+        <div class="kpi-label">Vigentes ({{ r.porcentajeVigentes }}%)</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon yellow">⏱️</div>
+      <div>
+        <div class="kpi-value">{{ r.porVencer }}</div>
+        <div class="kpi-label">Por vencer ({{ r.porcentajePorVencer }}%)</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon red">⚠️</div>
+      <div>
+        <div class="kpi-value">{{ r.conRetraso }}</div>
+        <div class="kpi-label">Con retraso ({{ r.porcentajeConRetraso }}%)</div>
+      </div>
+    </div>
+  </div>
+}
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Desglose por estado</h2>
+  </div>
+
+  @if (cargando()) {
+    <p class="muted">Cargando...</p>
+  } @else if (estados().length === 0) {
+    <p class="muted">No hay datos por estado todavía.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th>Sucursales</th>
+          <th>Vigentes</th>
+          <th>Por vencer</th>
+          <th>Con retraso</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of estados(); track e.estadoId) {
+          <tr>
+            <td>{{ e.nombre }}</td>
+            <td>{{ e.sucursalesTotales }}</td>
+            <td>{{ e.vigentes }}</td>
+            <td>{{ e.porVencer }}</td>
+            <td>{{ e.conRetraso }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

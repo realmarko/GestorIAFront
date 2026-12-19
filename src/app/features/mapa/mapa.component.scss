@@ -1,0 +1,112 @@
+.mapa-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.mapa-panel {
+  text-align: center;
+}
+
+.mx-svg {
+  width: 100%;
+  max-height: 70vh;
+}
+
+.mx-estado {
+  stroke: #ffffff;
+  stroke-width: 1;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &.activo {
+    stroke: #1f2937;
+    stroke-width: 2;
+  }
+
+  &.ok {
+    fill: #22c55e;
+  }
+
+  &.warn {
+    fill: #f59e0b;
+  }
+
+  &.danger {
+    fill: #ef4444;
+  }
+
+  &.sin-datos {
+    fill: #d1d5db;
+  }
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+
+  &.ok { background: #22c55e; }
+  &.warn { background: #f59e0b; }
+  &.danger { background: #ef4444; }
+  &.sin-datos { background: #d1d5db; }
+}
+
+.detalle-panel {
+  min-height: 200px;
+}
+
+.estado-stats-detalle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.estado-stats-detalle .stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: 0.75rem 0.5rem;
+}
+
+.estado-stats-detalle .num {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.estado-stats-detalle .lbl {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+@media (max-width: 768px) {
+  .mapa-layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,74 @@
+<div class="page-header">
+  <h1>Licencias y Renovaciones</h1>
+  <p class="subtitle">Control de fechas de vencimiento y alertas de renovación</p>
+</div>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Próximas a vencer o con retraso</h2>
+  </div>
+
+  @if (cargando()) {
+    <p class="muted">Cargando...</p>
+  } @else if (proximasRenovaciones().length === 0) {
+    <p class="muted">No hay renovaciones pendientes por ahora.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Sucursal</th>
+          <th>Trámite</th>
+          <th>Vencimiento</th>
+          <th>Estado</th>
+          <th>Gestor</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of proximasRenovaciones(); track p.id) {
+          <tr>
+            <td>{{ p.sucursal }}</td>
+            <td>{{ p.tipoTramite }}</td>
+            <td>{{ p.fechaVencimiento || '—' }}</td>
+            <td><span class="badge" [class]="p.estado">{{ estadoLabel[p.estado] }}</span></td>
+            <td>{{ p.gestor || '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Historial completo</h2>
+  </div>
+
+  @if (!cargando() && permisos().length > 0) {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Sucursal</th>
+          <th>Trámite</th>
+          <th>Emisión</th>
+          <th>Vencimiento</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of permisos(); track p.id) {
+          <tr>
+            <td>{{ p.sucursal }}</td>
+            <td>{{ p.tipoTramite }}</td>
+            <td>{{ p.fechaEmision || '—' }}</td>
+            <td>{{ p.fechaVencimiento || '—' }}</td>
+            <td><span class="badge" [class]="p.estado">{{ estadoLabel[p.estado] }}</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

@@ -1,0 +1,125 @@
+<div class="page-header">
+  <h1>Contratos</h1>
+  <p class="subtitle">Contratos de arrendamiento y estado de pagos de predial y agua</p>
+</div>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+@if (authService.puedeEscribir()) {
+  <div class="toolbar">
+    <button class="btn primary" (click)="abrirNuevo()">+ Nuevo contrato</button>
+  </div>
+}
+
+<div class="panel">
+  @if (cargando()) {
+    <p class="muted">Cargando...</p>
+  } @else if (contratos().length === 0) {
+    <p class="muted">No hay contratos registrados todavía.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Sucursal</th>
+          <th>Arrendador</th>
+          <th>Renta mensual</th>
+          <th>Vigencia</th>
+          <th>Predial</th>
+          <th>Agua</th>
+          @if (authService.puedeEscribir()) {
+            <th class="acciones-col">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of contratos(); track c.id) {
+          <tr>
+            <td>{{ c.sucursal }}</td>
+            <td>{{ c.arrendador }}</td>
+            <td>{{ c.rentaMensual | number:'1.0-0' }}</td>
+            <td>{{ c.fechaInicio }} – {{ c.fechaFin }}</td>
+            <td><span class="badge" [class]="c.predialAlCorriente ? 'si' : 'no'">{{ c.predialAlCorriente ? 'Al corriente' : 'Pendiente' }}</span></td>
+            <td><span class="badge" [class]="c.aguaAlCorriente ? 'si' : 'no'">{{ c.aguaAlCorriente ? 'Al corriente' : 'Pendiente' }}</span></td>
+            @if (authService.puedeEscribir()) {
+              <td class="acciones-col">
+                <button class="icon-btn" title="Editar" (click)="abrirEditar(c)">✏️</button>
+                @if (authService.esAdmin()) {
+                  <button class="icon-btn" title="Eliminar" (click)="eliminar(c.id, c.sucursal)">🗑️</button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (mostrarForm()) {
+  <div class="modal-overlay" (click)="cerrarForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h2>{{ editandoId() ? 'Editar contrato' : 'Nuevo contrato' }}</h2>
+
+      @if (formError()) {
+        <div class="alert">{{ formError() }}</div>
+      }
+
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="form-field">
+          <label>Sucursal</label>
+          <select formControlName="sucursalId">
+            <option [value]="0" disabled>Selecciona una sucursal</option>
+            @for (s of sucursales(); track s.id) {
+              <option [value]="s.id">{{ s.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Arrendador</label>
+          <select formControlName="arrendadorId">
+            <option [value]="0" disabled>Selecciona un arrendador</option>
+            @for (a of arrendadores(); track a.id) {
+              <option [value]="a.id">{{ a.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Renta mensual</label>
+          <input type="number" formControlName="rentaMensual" min="0" />
+        </div>
+
+        <div class="form-field-row">
+          <div class="form-field">
+            <label>Fecha de inicio</label>
+            <input type="date" formControlName="fechaInicio" />
+          </div>
+          <div class="form-field">
+            <label>Fecha de fin</label>
+            <input type="date" formControlName="fechaFin" />
+          </div>
+        </div>
+
+        <label class="form-field-check">
+          <input type="checkbox" formControlName="predialAlCorriente" />
+          Predial al corriente
+        </label>
+
+        <label class="form-field-check">
+          <input type="checkbox" formControlName="aguaAlCorriente" />
+          Agua al corriente
+        </label>
+
+        <div class="form-actions">
+          <button type="button" class="btn secondary" (click)="cerrarForm()">Cancelar</button>
+          <button type="submit" class="btn primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,82 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Panorama Nacional</h1>
+      <p class="subtitle">Estado de permisos y documentación por sucursal</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert">{{ error() }}</div>
+  }
+
+  @if (resumen(); as r) {
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon green">🏬</div>
+        <div>
+          <div class="kpi-value">{{ r.sucursalesTotales }}</div>
+          <div class="kpi-label">Sucursales totales</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue">📄</div>
+        <div>
+          <div class="kpi-value">{{ r.permisosVigentes }}</div>
+          <div class="kpi-label">Permisos vigentes ({{ r.porcentajeVigentes }}%)</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon yellow">⏱️</div>
+        <div>
+          <div class="kpi-value">{{ r.porVencer }}</div>
+          <div class="kpi-label">Por vencer ({{ r.porcentajePorVencer }}%)</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon red">⚠️</div>
+        <div>
+          <div class="kpi-value">{{ r.conRetraso }}</div>
+          <div class="kpi-label">Con retraso ({{ r.porcentajeConRetraso }}%)</div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Sucursales</h2>
+    </div>
+
+    @if (cargando()) {
+      <p class="muted">Cargando...</p>
+    } @else if (sucursales().length === 0) {
+      <p class="muted">No hay sucursales registradas todavía.</p>
+    } @else {
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Sucursal</th>
+            <th>Municipio</th>
+            <th>Estado de permisos</th>
+            <th>Próximo vencimiento</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of sucursales(); track s.id) {
+            <tr>
+              <td>{{ s.nombre }}</td>
+              <td>{{ s.municipio }}</td>
+              <td>
+                <span class="badge" [class]="s.estadoPermiso">
+                  {{ estadoLabel[s.estadoPermiso] }}
+                </span>
+              </td>
+              <td>{{ s.proximoVencimiento || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

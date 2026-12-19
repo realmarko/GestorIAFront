@@ -1,0 +1,63 @@
+<div class="page-header">
+  <h1>Mapa de México</h1>
+  <p class="subtitle">Estado de permisos por entidad federativa</p>
+</div>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+<div class="mapa-layout">
+  <div class="panel mapa-panel">
+    @if (cargando()) {
+      <p class="muted">Cargando...</p>
+    } @else {
+      <svg
+        class="mx-svg"
+        [attr.viewBox]="viewBox"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="Mapa de México por entidad federativa"
+      >
+        @for (e of estadosVisuales(); track e.id) {
+          <path
+            [attr.d]="e.d"
+            [attr.aria-label]="e.label"
+            class="mx-estado"
+            [class]="e.clase"
+            [class.activo]="seleccionado() === e.id"
+            (click)="seleccionar(e.id)"
+          >
+            <title>{{ e.label }}</title>
+          </path>
+        }
+      </svg>
+
+      <div class="leyenda">
+        <span class="leyenda-item"><i class="dot ok"></i> En orden</span>
+        <span class="leyenda-item"><i class="dot warn"></i> Por vencer</span>
+        <span class="leyenda-item"><i class="dot danger"></i> Con retraso</span>
+        <span class="leyenda-item"><i class="dot sin-datos"></i> Sin sucursales</span>
+      </div>
+    }
+  </div>
+
+  <div class="panel detalle-panel">
+    @if (estadoActivo(); as e) {
+      <h2>{{ e.label }}</h2>
+      @if (e.estado) {
+        <div class="estado-stats-detalle">
+          <div class="stat"><span class="num">{{ e.estado.sucursalesTotales }}</span><span class="lbl">Sucursales</span></div>
+          <div class="stat"><span class="num">{{ e.estado.vigentes }}</span><span class="lbl">Vigentes</span></div>
+          <div class="stat"><span class="num">{{ e.estado.porVencer }}</span><span class="lbl">Por vencer</span></div>
+          <div class="stat"><span class="num">{{ e.estado.conRetraso }}</span><span class="lbl">Con retraso</span></div>
+        </div>
+      } @else {
+        <p class="muted">Sin sucursales registradas en este estado.</p>
+      }
+    } @else {
+      <p class="muted">Selecciona un estado en el mapa para ver su detalle.</p>
+    }
+  </div>
+</div>
+
+<p class="muted mapa-atribucion">Mapa base: &#64;svg-maps/mexico (CC BY 4.0)</p>

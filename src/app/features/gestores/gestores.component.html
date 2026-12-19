@@ -1,0 +1,97 @@
+<div class="page-header">
+  <h1>Gestores</h1>
+  <p class="subtitle">Gestores verificados que apoyan en trámites y permisos</p>
+</div>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+@if (authService.puedeEscribir()) {
+  <div class="toolbar">
+    <button class="btn primary" (click)="abrirNuevo()">+ Nuevo gestor</button>
+  </div>
+}
+
+<div class="panel">
+  @if (cargando()) {
+    <p class="muted">Cargando...</p>
+  } @else if (gestores().length === 0) {
+    <p class="muted">No hay gestores registrados todavía.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Teléfono</th>
+          <th>Verificado</th>
+          <th>Permisos asignados</th>
+          @if (authService.puedeEscribir()) {
+            <th class="acciones-col">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (g of gestores(); track g.id) {
+          <tr>
+            <td>{{ g.nombre }}</td>
+            <td>{{ g.email || '—' }}</td>
+            <td>{{ g.telefono || '—' }}</td>
+            <td><span class="badge" [class]="g.verificado ? 'si' : 'no'">{{ g.verificado ? 'Verificado' : 'Pendiente' }}</span></td>
+            <td>{{ g.permisosAsignados }}</td>
+            @if (authService.puedeEscribir()) {
+              <td class="acciones-col">
+                <button class="icon-btn" title="Editar" (click)="abrirEditar(g.id)">✏️</button>
+                @if (authService.esAdmin()) {
+                  <button class="icon-btn" title="Eliminar" (click)="eliminar(g.id, g.nombre)">🗑️</button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (mostrarForm()) {
+  <div class="modal-overlay" (click)="cerrarForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h2>{{ editandoId() ? 'Editar gestor' : 'Nuevo gestor' }}</h2>
+
+      @if (formError()) {
+        <div class="alert">{{ formError() }}</div>
+      }
+
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="form-field">
+          <label>Nombre</label>
+          <input type="text" formControlName="nombre" />
+        </div>
+
+        <div class="form-field">
+          <label>Email</label>
+          <input type="email" formControlName="email" />
+        </div>
+
+        <div class="form-field">
+          <label>Teléfono</label>
+          <input type="text" formControlName="telefono" />
+        </div>
+
+        <label class="form-field-check">
+          <input type="checkbox" formControlName="verificado" />
+          Verificado
+        </label>
+
+        <div class="form-actions">
+          <button type="button" class="btn secondary" (click)="cerrarForm()">Cancelar</button>
+          <button type="submit" class="btn primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

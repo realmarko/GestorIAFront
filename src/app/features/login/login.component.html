@@ -1,0 +1,42 @@
+<div class="login-page">
+  <form class="login-card" (ngSubmit)="onSubmit()">
+    <div class="brand">
+      <span class="brand-mark">GestorIA</span>
+      <span class="brand-sub">Permisos · Licencias · Expansión</span>
+    </div>
+
+    <h1>Iniciar sesión</h1>
+
+    @if (error()) {
+      <div class="alert">{{ error() }}</div>
+    }
+
+    <label>
+      Correo
+      <input
+        type="email"
+        name="email"
+        required
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        autocomplete="username"
+      />
+    </label>
+
+    <label>
+      Contraseña
+      <input
+        type="password"
+        name="password"
+        required
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        autocomplete="current-password"
+      />
+    </label>
+
+    <button type="submit" [disabled]="cargando()">
+      {{ cargando() ? 'Entrando...' : 'Entrar' }}
+    </button>
+  </form>
+</div>

@@ -1,0 +1,95 @@
+<div class="page-header">
+  <h1>Sucursales</h1>
+  <p class="subtitle">Listado completo de sucursales y estado de sus permisos</p>
+</div>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+@if (authService.puedeEscribir()) {
+  <div class="toolbar">
+    <button class="btn primary" (click)="abrirNuevo()">+ Nueva sucursal</button>
+  </div>
+}
+
+<div class="panel">
+  @if (cargando()) {
+    <p class="muted">Cargando...</p>
+  } @else if (sucursales().length === 0) {
+    <p class="muted">No hay sucursales registradas todavía.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Sucursal</th>
+          <th>Municipio</th>
+          <th>Estado de permisos</th>
+          <th>Próximo vencimiento</th>
+          @if (authService.puedeEscribir()) {
+            <th class="acciones-col">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of sucursales(); track s.id) {
+          <tr>
+            <td>{{ s.nombre }}</td>
+            <td>{{ s.municipio }}</td>
+            <td><span class="badge" [class]="s.estadoPermiso">{{ estadoLabel[s.estadoPermiso] }}</span></td>
+            <td>{{ s.proximoVencimiento || '—' }}</td>
+            @if (authService.puedeEscribir()) {
+              <td class="acciones-col">
+                <button class="icon-btn" title="Editar" (click)="abrirEditar(s.id)">✏️</button>
+                @if (authService.esAdmin()) {
+                  <button class="icon-btn" title="Eliminar" (click)="eliminar(s.id, s.nombre)">🗑️</button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (mostrarForm()) {
+  <div class="modal-overlay" (click)="cerrarForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h2>{{ editandoId() ? 'Editar sucursal' : 'Nueva sucursal' }}</h2>
+
+      @if (formError()) {
+        <div class="alert">{{ formError() }}</div>
+      }
+
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="form-field">
+          <label>Nombre</label>
+          <input type="text" formControlName="nombre" />
+        </div>
+
+        <div class="form-field">
+          <label>Dirección</label>
+          <input type="text" formControlName="direccion" />
+        </div>
+
+        <div class="form-field">
+          <label>Municipio</label>
+          <select formControlName="municipioId">
+            <option [value]="0" disabled>Selecciona un municipio</option>
+            @for (m of municipios(); track m.id) {
+              <option [value]="m.id">{{ m.nombre }} ({{ m.estado }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn secondary" (click)="cerrarForm()">Cancelar</button>
+          <button type="submit" class="btn primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

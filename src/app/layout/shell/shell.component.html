@@ -1,0 +1,39 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">GestorIA</span>
+      <span class="brand-sub">Permisos · Licencias · Expansión</span>
+    </div>
+
+    <nav class="nav">
+      @for (item of navItemsVisibles; track item.route) {
+        <a
+          class="nav-item"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+        >
+          <span class="nav-icon">{{ item.icon }}</span>
+          <span class="nav-label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <input class="search" type="text" placeholder="Buscar sucursal, municipio o trámite..." />
+      <div class="user">
+        <span class="bell">🔔</span>
+        <div class="user-info">
+          <strong>{{ authService.usuarioActual()?.nombre }}</strong>
+          <small>{{ authService.usuarioActual()?.rol }}</small>
+        </div>
+        <button class="logout-btn" (click)="logout()" title="Cerrar sesión">⏻</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

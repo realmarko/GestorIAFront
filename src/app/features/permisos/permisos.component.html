@@ -1,0 +1,146 @@
+<div class="page-header">
+  <h1>Permisos y Trámites</h1>
+  <p class="subtitle">Permisos de funcionamiento, licencias y trámites por sucursal</p>
+</div>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+<div class="filtros">
+  <select (change)="onFiltroChange($any($event.target).value)">
+    <option value="">Todos los estados</option>
+    <option value="EnOrden">En orden</option>
+    <option value="PorVencer">Por vencer</option>
+    <option value="ConRetraso">Con retraso</option>
+  </select>
+</div>
+
+@if (authService.puedeEscribir()) {
+  <div class="toolbar">
+    <button class="btn primary" (click)="abrirNuevo()">+ Nuevo permiso</button>
+  </div>
+}
+
+<div class="panel">
+  @if (cargando()) {
+    <p class="muted">Cargando...</p>
+  } @else if (permisos().length === 0) {
+    <p class="muted">No hay permisos registrados con ese filtro.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Sucursal</th>
+          <th>Municipio</th>
+          <th>Trámite</th>
+          <th>Folio</th>
+          <th>Vencimiento</th>
+          <th>Estado</th>
+          <th>Gestor</th>
+          @if (authService.puedeEscribir()) {
+            <th class="acciones-col">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of permisos(); track p.id) {
+          <tr>
+            <td>{{ p.sucursal }}</td>
+            <td>{{ p.municipio }}</td>
+            <td>{{ p.tipoTramite }}</td>
+            <td>{{ p.numeroFolio || '—' }}</td>
+            <td>{{ p.fechaVencimiento || '—' }}</td>
+            <td><span class="badge" [class]="p.estado">{{ estadoLabel[p.estado] }}</span></td>
+            <td>{{ p.gestor || '—' }}</td>
+            @if (authService.puedeEscribir()) {
+              <td class="acciones-col">
+                <button class="icon-btn" title="Editar" (click)="abrirEditar(p)">✏️</button>
+                @if (authService.esAdmin()) {
+                  <button class="icon-btn" title="Eliminar" (click)="eliminar(p.id, p.sucursal)">🗑️</button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (mostrarForm()) {
+  <div class="modal-overlay" (click)="cerrarForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h2>{{ editandoId() ? 'Editar permiso' : 'Nuevo permiso' }}</h2>
+
+      @if (formError()) {
+        <div class="alert">{{ formError() }}</div>
+      }
+
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="form-field">
+          <label>Sucursal</label>
+          <select formControlName="sucursalId">
+            <option [value]="0" disabled>Selecciona una sucursal</option>
+            @for (s of sucursales(); track s.id) {
+              <option [value]="s.id">{{ s.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Tipo de trámite</label>
+          <select formControlName="tipoTramiteId">
+            <option [value]="0" disabled>Selecciona un trámite</option>
+            @for (t of tiposTramite(); track t.id) {
+              <option [value]="t.id">{{ t.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Folio</label>
+          <input type="text" formControlName="numeroFolio" />
+        </div>
+
+        <div class="form-field-row">
+          <div class="form-field">
+            <label>Fecha de emisión</label>
+            <input type="date" formControlName="fechaEmision" />
+          </div>
+          <div class="form-field">
+            <label>Fecha de vencimiento</label>
+            <input type="date" formControlName="fechaVencimiento" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Estado</label>
+          <select formControlName="estado">
+            <option value="EnOrden">En orden</option>
+            <option value="PorVencer">Por vencer</option>
+            <option value="ConRetraso">Con retraso</option>
+            <option value="SinProyecto">Sin proyecto</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Gestor (opcional)</label>
+          <select formControlName="gestorId">
+            <option [value]="0">Sin asignar</option>
+            @for (g of gestores(); track g.id) {
+              <option [value]="g.id">{{ g.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn secondary" (click)="cerrarForm()">Cancelar</button>
+          <button type="submit" class="btn primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
