@@ -1,8 +1,13 @@
 <div class="shell">
-  <aside class="sidebar">
+  @if (menuAbierto()) {
+    <button class="backdrop" aria-label="Cerrar menú" (click)="toggleMenu()"></button>
+  }
+
+  <aside class="sidebar" [class.abierto]="menuAbierto()">
     <div class="brand">
       <span class="brand-mark">GestorIA</span>
       <span class="brand-sub">Permisos · Licencias · Expansión</span>
+      <button class="cerrar-menu" aria-label="Cerrar menú" (click)="toggleMenu()">✕</button>
     </div>
 
     <nav class="nav">
@@ -21,14 +26,15 @@
 
   <div class="main">
     <header class="topbar">
+      <button class="menu-btn" aria-label="Abrir menú" [attr.aria-expanded]="menuAbierto()" (click)="toggleMenu()">☰</button>
       <input class="search" type="text" placeholder="Buscar sucursal, municipio o trámite..." />
       <div class="user">
-        <span class="bell">🔔</span>
+        <span class="bell" aria-hidden="true">🔔</span>
         <div class="user-info">
           <strong>{{ authService.usuarioActual()?.nombre }}</strong>
           <small>{{ authService.usuarioActual()?.rol }}</small>
         </div>
-        <button class="logout-btn" (click)="logout()" title="Cerrar sesión">⏻</button>
+        <button class="logout-btn" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">⏻</button>
       </div>
     </header>
 

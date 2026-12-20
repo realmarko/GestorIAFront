@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet, NavigationStart, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 interface NavItem {
@@ -16,6 +16,17 @@ interface NavItem {
 })
 export class ShellComponent {
   authService = inject(AuthService);
+  menuAbierto = signal(false);
+
+  constructor() {
+    inject(Router).events.subscribe(e => {
+      if (e instanceof NavigationStart) this.menuAbierto.set(false);
+    });
+  }
+
+  toggleMenu(): void {
+    this.menuAbierto.update(v => !v);
+  }
 
   navItems: NavItem[] = [
     { label: 'Inicio', icon: '🏠', route: '/inicio' },
