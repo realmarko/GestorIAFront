@@ -45,43 +45,6 @@
 
   <app-mapa [compacto]="true" />
 
-  <div class="panel">
-    <div class="panel-header">
-      <h2>Sucursales</h2>
-    </div>
-
-    @if (cargando()) {
-      <p class="muted">Cargando...</p>
-    } @else if (sucursales().length === 0) {
-      <p class="muted">No hay sucursales registradas todavía.</p>
-    } @else {
-      <table class="tabla">
-        <thead>
-          <tr>
-            <th>Sucursal</th>
-            <th>Municipio</th>
-            <th>Estado de permisos</th>
-            <th>Próximo vencimiento</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (s of sucursales(); track s.id) {
-            <tr>
-              <td>{{ s.nombre }}</td>
-              <td>{{ s.municipio }}</td>
-              <td>
-                <span class="badge" [class]="s.estadoPermiso">
-                  {{ estadoLabel[s.estadoPermiso] }}
-                </span>
-              </td>
-              <td>{{ s.proximoVencimiento || '—' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-  </div>
-
   <div class="accesos-grid">
     @for (a of accesos; track a.route) {
       <a class="acceso-card" [routerLink]="a.route" [attr.aria-label]="a.titulo">

@@ -14,25 +14,30 @@
     @if (cargando()) {
       <p class="muted">Cargando...</p>
     } @else {
-      <svg
-        class="mx-svg"
-        [attr.viewBox]="viewBox"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-label="Mapa de México por entidad federativa"
-      >
-        @for (e of estadosVisuales(); track e.id) {
-          <path
-            [attr.d]="e.d"
-            [attr.aria-label]="e.label"
-            class="mx-estado"
-            [class]="e.clase"
-            [class.activo]="seleccionado() === e.id"
-            (click)="seleccionar(e.id)"
-          >
-            <title>{{ e.label }}</title>
-          </path>
+      <div class="mx-svg-wrap">
+        @if (estadoActivo(); as activo) {
+          <span class="mx-etiqueta">{{ activo.label }}</span>
         }
-      </svg>
+        <svg
+          class="mx-svg"
+          [attr.viewBox]="viewBox"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="Mapa de México por entidad federativa"
+        >
+          @for (e of estadosVisuales(); track e.id) {
+            <path
+              [attr.d]="e.d"
+              [attr.aria-label]="e.label"
+              class="mx-estado"
+              [class]="e.clase"
+              [class.activo]="seleccionado() === e.id"
+              (click)="seleccionar(e.id)"
+            >
+              <title>{{ e.label }}</title>
+            </path>
+          }
+        </svg>
+      </div>
 
       <div class="leyenda">
         <span class="leyenda-item"><i class="dot ok"></i> En orden</span>
