@@ -9,7 +9,7 @@
   <div class="alert">{{ error() }}</div>
 }
 
-<div class="mapa-layout">
+<div class="mapa-layout" [class.compacto]="compacto()">
   <div class="panel mapa-panel">
     @if (cargando()) {
       <p class="muted">Cargando...</p>
@@ -46,18 +46,78 @@
   <div class="panel detalle-panel">
     @if (estadoActivo(); as e) {
       <div class="detalle-header">
-        <h2>{{ compacto() ? 'Sucursales en ' + e.label : e.label }}</h2>
         @if (compacto()) {
+          <h2>
+            Sucursales en
+            <select
+              class="estado-select"
+              (change)="seleccionarDesdeMenu($any($event.target).value)"
+              aria-label="Elegir estado"
+            >
+              @for (opt of estadosConSucursales(); track opt.id) {
+                <option [value]="opt.id" [selected]="opt.id === e.id">{{ opt.label }}</option>
+              }
+            </select>
+          </h2>
           <a routerLink="/sucursales">Ver todas</a>
+        } @else {
+          <h2>{{ e.label }}</h2>
         }
       </div>
       @if (e.estado) {
         <div class="estado-stats-detalle">
-          <div class="stat"><span class="num">{{ e.estado.sucursalesTotales }}</span><span class="lbl">Sucursales</span></div>
-          <div class="stat"><span class="num">{{ e.estado.vigentes }}</span><span class="lbl">Vigentes</span></div>
-          <div class="stat"><span class="num">{{ e.estado.porVencer }}</span><span class="lbl">Por vencer</span></div>
-          <div class="stat"><span class="num">{{ e.estado.conRetraso }}</span><span class="lbl">Con retraso</span></div>
+          <div class="stat">
+            <span class="stat-icon green">🏬</span>
+            <span class="num">{{ e.estado.sucursalesTotales }}</span>
+            <span class="lbl">Sucursales totales</span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon blue">✅</span>
+            <span class="num">{{ e.estado.vigentes }}</span>
+            <span class="lbl">Permisos vigentes</span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon yellow">⏰</span>
+            <span class="num">{{ e.estado.porVencer }}</span>
+            <span class="lbl">Por vencer</span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon red">⚠️</span>
+            <span class="num">{{ e.estado.conRetraso }}</span>
+            <span class="lbl">Con retraso</span>
+          </div>
         </div>
+
+        @if (compacto()) {
+          <div class="panel-sucursales">
+            @if (cargandoSucursalesPanel()) {
+              <p class="muted">Cargando...</p>
+            } @else if (sucursalesPanel().length === 0) {
+              <p class="muted">No hay sucursales registradas en este estado.</p>
+            } @else {
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>Sucursal</th>
+                    <th>Municipio</th>
+                    <th>Estado de permisos</th>
+                    <th>Próximo vencimiento</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (s of sucursalesPanel(); track s.id) {
+                    <tr>
+                      <td>{{ s.nombre }}</td>
+                      <td>{{ s.municipio }}</td>
+                      <td><span class="badge" [class]="s.estadoPermiso">{{ estadoLabel[s.estadoPermiso] }}</span></td>
+                      <td>{{ s.proximoVencimiento || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        }
       } @else {
         <p class="muted">Sin sucursales registradas en este estado.</p>
       }

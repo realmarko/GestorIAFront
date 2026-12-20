@@ -18,11 +18,12 @@ export class DashboardService {
     return this.http.get<EstadoMapa[]>(`${this.baseUrl}/dashboard/por-estado`);
   }
 
-  getSucursales(municipio?: string): Observable<SucursalResumen[]> {
-    const url = municipio
-      ? `${this.baseUrl}/sucursales?municipio=${encodeURIComponent(municipio)}`
-      : `${this.baseUrl}/sucursales`;
-    return this.http.get<SucursalResumen[]>(url);
+  getSucursales(filtro?: { municipio?: string; estadoId?: number }): Observable<SucursalResumen[]> {
+    const params = new URLSearchParams();
+    if (filtro?.municipio) params.set('municipio', filtro.municipio);
+    if (filtro?.estadoId) params.set('estadoId', String(filtro.estadoId));
+    const query = params.toString();
+    return this.http.get<SucursalResumen[]>(`${this.baseUrl}/sucursales${query ? '?' + query : ''}`);
   }
 
   createSucursal(dto: SucursalUpsert): Observable<unknown> {

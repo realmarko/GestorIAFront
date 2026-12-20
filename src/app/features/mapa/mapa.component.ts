@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../core/services/dashboard.service';
-import { EstadoMapa } from '../../core/models/dashboard.model';
+import { EstadoMapa, SucursalResumen } from '../../core/models/dashboard.model';
 import { MX_STATE_PATHS, MX_VIEWBOX, MxStatePath } from './mx-states';
 
 const CLAVE_A_ID_SVG: Record<string, string> = {
@@ -81,6 +81,16 @@ export class MapaComponent {
     return this.estadosVisuales().find((e) => e.id === id) ?? null;
   });
 
+  readonly estadosConSucursales = computed(() =>
+    this.estadosVisuales()
+      .filter((e) => (e.estado?.sucursalesTotales ?? 0) > 0)
+      .sort((a, b) => a.label.localeCompare(b.label))
+  );
+
+  sucursalesPanel = signal<SucursalResumen[]>([]);
+  cargandoSucursalesPanel = signal(false);
+  private peticionSucursalesPanelId = 0;
+
   constructor() {
     this.dashboardService.getPorEstado().subscribe({
       next: (e) => {
@@ -92,6 +102,29 @@ export class MapaComponent {
         this.error.set('No se pudo cargar el resumen por estado.');
         this.cargando.set(false);
       }
+    });
+
+    effect(() => {
+      const e = this.estadoActivo();
+      if (!this.compacto() || !e?.estado) {
+        this.sucursalesPanel.set([]);
+        return;
+      }
+
+      const peticionId = ++this.peticionSucursalesPanelId;
+      this.cargandoSucursalesPanel.set(true);
+      this.dashboardService.getSucursales({ estadoId: e.estado.estadoId }).subscribe({
+        next: (s) => {
+          if (peticionId !== this.peticionSucursalesPanelId) return;
+          this.sucursalesPanel.set(s.slice(0, 5));
+          this.cargandoSucursalesPanel.set(false);
+        },
+        error: () => {
+          if (peticionId !== this.peticionSucursalesPanelId) return;
+          this.sucursalesPanel.set([]);
+          this.cargandoSucursalesPanel.set(false);
+        }
+      });
     });
   }
 
@@ -113,4 +146,15 @@ export class MapaComponent {
   seleccionar(idSvg: string): void {
     this.seleccionado.set(this.seleccionado() === idSvg ? null : idSvg);
   }
+
+  seleccionarDesdeMenu(idSvg: string): void {
+    this.seleccionado.set(idSvg);
+  }
+
+  readonly estadoLabel: Record<string, string> = {
+    EnOrden: 'En orden',
+    PorVencer: 'Por vencer',
+    ConRetraso: 'Con retraso',
+    SinProyecto: 'Sin proyecto'
+  };
 }
