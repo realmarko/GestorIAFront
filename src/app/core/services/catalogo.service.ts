@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ArrendadorItem, ContratoItem, GestorItem, Permiso } from '../models/catalogo.model';
+import { ArrendadorItem, ContratoItem, GestorItem, Permiso, TipoTramiteItem } from '../models/catalogo.model';
 import {
   ArrendadorUpsert,
   ContratoUpsert,
   GestorUpsert,
-  PermisoUpsert
+  PermisoUpsert,
+  TipoTramiteUpsert
 } from '../models/upsert.model';
 
 @Injectable({ providedIn: 'root' })
@@ -80,5 +81,21 @@ export class CatalogoService {
 
   deleteContrato(id: number): Observable<unknown> {
     return this.http.delete(`${this.baseUrl}/contratos/${id}`);
+  }
+
+  getTiposTramite(): Observable<TipoTramiteItem[]> {
+    return this.http.get<TipoTramiteItem[]>(`${this.baseUrl}/tipostramite`);
+  }
+
+  createTipoTramite(dto: TipoTramiteUpsert): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/tipostramite`, dto);
+  }
+
+  updateTipoTramite(id: number, dto: TipoTramiteUpsert): Observable<unknown> {
+    return this.http.put(`${this.baseUrl}/tipostramite/${id}`, dto);
+  }
+
+  deleteTipoTramite(id: number): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/tipostramite/${id}`);
   }
 }

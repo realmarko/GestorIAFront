@@ -27,6 +27,14 @@ export interface ArrendadorItem {
   contratosActivos: number;
 }
 
+export interface TipoTramiteItem {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  vigenciaMeses: number;
+  permisosAsociados: number;
+}
+
 export interface ContratoItem {
   id: number;
   sucursal: string;

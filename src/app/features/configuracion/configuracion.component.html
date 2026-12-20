@@ -1,15 +1,99 @@
 <div class="page-header">
   <h1>Configuración</h1>
-  <p class="subtitle">Ajustes generales de la cuenta y la organización</p>
+  <p class="subtitle">Catálogos usados en permisos y trámites</p>
 </div>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
 
 <div class="panel">
   <div class="panel-header">
-    <h2>Pendiente de definir</h2>
+    <h2>Tipos de trámite</h2>
   </div>
-  <p class="muted">
-    Esta sección todavía no tiene funcionalidad: falta decidir qué se configura aquí
-    (usuarios y roles, notificaciones, datos de la organización, integraciones, etc.)
-    antes de construirla.
-  </p>
+
+  @if (authService.puedeEscribir()) {
+    <div class="toolbar">
+      <button class="btn primary" (click)="abrirNuevo()">+ Nuevo tipo de trámite</button>
+    </div>
+  }
+
+  @if (cargando()) {
+    <p class="muted">Cargando...</p>
+  } @else if (tiposTramite().length === 0) {
+    <p class="muted">No hay tipos de trámite registrados todavía.</p>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Vigencia</th>
+          <th>Permisos asociados</th>
+          @if (authService.puedeEscribir()) {
+            <th class="acciones-col">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of tiposTramite(); track t.id) {
+          <tr>
+            <td>{{ t.nombre }}</td>
+            <td>{{ t.descripcion || '—' }}</td>
+            <td>{{ t.vigenciaMeses }} {{ t.vigenciaMeses === 1 ? 'mes' : 'meses' }}</td>
+            <td>{{ t.permisosAsociados }}</td>
+            @if (authService.puedeEscribir()) {
+              <td class="acciones-col">
+                <button class="icon-btn" title="Editar" (click)="abrirEditar(t.id)">✏️</button>
+                @if (authService.esAdmin()) {
+                  <button
+                    class="icon-btn"
+                    [title]="t.permisosAsociados > 0 ? 'No se puede eliminar: tiene permisos asociados' : 'Eliminar'"
+                    [disabled]="t.permisosAsociados > 0"
+                    (click)="eliminar(t.id, t.nombre)"
+                  >🗑️</button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 </div>
+
+@if (mostrarForm()) {
+  <div class="modal-overlay" (click)="cerrarForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <h2>{{ editandoId() ? 'Editar tipo de trámite' : 'Nuevo tipo de trámite' }}</h2>
+
+      @if (formError()) {
+        <div class="alert">{{ formError() }}</div>
+      }
+
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="form-field">
+          <label>Nombre</label>
+          <input type="text" formControlName="nombre" />
+        </div>
+
+        <div class="form-field">
+          <label>Descripción</label>
+          <textarea formControlName="descripcion"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label>Vigencia (meses)</label>
+          <input type="number" min="1" formControlName="vigenciaMeses" />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn secondary" (click)="cerrarForm()">Cancelar</button>
+          <button type="submit" class="btn primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

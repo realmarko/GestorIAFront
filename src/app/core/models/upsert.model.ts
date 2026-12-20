@@ -36,3 +36,9 @@ export interface GestorUpsert {
   telefono: string | null;
   verificado: boolean;
 }
+
+export interface TipoTramiteUpsert {
+  nombre: string;
+  descripcion: string | null;
+  vigenciaMeses: number;
+}
