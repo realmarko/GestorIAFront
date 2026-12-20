@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: '/api'
+  apiUrl: 'https://d11ue1u8qi54cl.cloudfront.net/api'
 };
