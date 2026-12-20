@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { EstadoMapa } from '../../core/models/dashboard.model';
 import { MX_STATE_PATHS, MX_VIEWBOX, MxStatePath } from './mx-states';
@@ -46,13 +47,14 @@ export interface EstadoMapaVisual extends MxStatePath {
 
 @Component({
   selector: 'app-mapa',
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './mapa.component.html',
   styleUrl: './mapa.component.scss'
 })
 export class MapaComponent {
   private dashboardService = inject(DashboardService);
 
+  readonly compacto = input(false);
   readonly viewBox = MX_VIEWBOX;
 
   estados = signal<EstadoMapa[]>([]);
@@ -84,12 +86,21 @@ export class MapaComponent {
       next: (e) => {
         this.estados.set(e);
         this.cargando.set(false);
+        this.seleccionarEstadoConMasSucursales(e);
       },
       error: () => {
         this.error.set('No se pudo cargar el resumen por estado.');
         this.cargando.set(false);
       }
     });
+  }
+
+  private seleccionarEstadoConMasSucursales(estados: EstadoMapa[]): void {
+    if (!this.compacto() || estados.length === 0) return;
+    const top = estados.reduce((max, e) => (e.sucursalesTotales > max.sucursalesTotales ? e : max));
+    if (top.sucursalesTotales === 0) return;
+    const idSvg = CLAVE_A_ID_SVG[top.clave?.toUpperCase()];
+    if (idSvg) this.seleccionado.set(idSvg);
   }
 
   private claseEstado(e: EstadoMapa | null): 'ok' | 'warn' | 'danger' | 'sin-datos' {

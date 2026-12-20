@@ -1,7 +1,9 @@
-<div class="page-header">
-  <h1>Mapa de México</h1>
-  <p class="subtitle">Estado de permisos por entidad federativa</p>
-</div>
+@if (!compacto()) {
+  <div class="page-header">
+    <h1>Mapa de México</h1>
+    <p class="subtitle">Estado de permisos por entidad federativa</p>
+  </div>
+}
 
 @if (error()) {
   <div class="alert">{{ error() }}</div>
@@ -43,7 +45,12 @@
 
   <div class="panel detalle-panel">
     @if (estadoActivo(); as e) {
-      <h2>{{ e.label }}</h2>
+      <div class="detalle-header">
+        <h2>{{ compacto() ? 'Sucursales en ' + e.label : e.label }}</h2>
+        @if (compacto()) {
+          <a routerLink="/sucursales">Ver todas</a>
+        }
+      </div>
       @if (e.estado) {
         <div class="estado-stats-detalle">
           <div class="stat"><span class="num">{{ e.estado.sucursalesTotales }}</span><span class="lbl">Sucursales</span></div>
@@ -60,4 +67,6 @@
   </div>
 </div>
 
-<p class="muted mapa-atribucion">Mapa base: &#64;svg-maps/mexico (CC BY 4.0)</p>
+@if (!compacto()) {
+  <p class="muted mapa-atribucion">Mapa base: &#64;svg-maps/mexico (CC BY 4.0)</p>
+}

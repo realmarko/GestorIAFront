@@ -29,7 +29,16 @@
       <button class="menu-btn" aria-label="Abrir menú" [attr.aria-expanded]="menuAbierto()" (click)="toggleMenu()">☰</button>
       <input class="search" type="text" placeholder="Buscar sucursal, municipio o trámite..." />
       <div class="user">
-        <span class="bell" aria-hidden="true">🔔</span>
+        <a
+          class="bell-btn"
+          routerLink="/sucursales"
+          [title]="sucursalesConRetraso() > 0 ? sucursalesConRetraso() + ' sucursal(es) con retraso' : 'Sin pendientes con retraso'"
+        >
+          <span class="bell" aria-hidden="true">🔔</span>
+          @if (sucursalesConRetraso() > 0) {
+            <span class="bell-badge">{{ sucursalesConRetraso() > 99 ? '99+' : sucursalesConRetraso() }}</span>
+          }
+        </a>
         <div class="user-info">
           <strong>{{ authService.usuarioActual()?.nombre }}</strong>
           <small>{{ authService.usuarioActual()?.rol }}</small>

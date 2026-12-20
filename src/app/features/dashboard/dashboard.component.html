@@ -43,6 +43,8 @@
     </div>
   }
 
+  <app-mapa [compacto]="true" />
+
   <div class="panel">
     <div class="panel-header">
       <h2>Sucursales</h2>
@@ -77,6 +79,19 @@
           }
         </tbody>
       </table>
+    }
+  </div>
+
+  <div class="accesos-grid">
+    @for (a of accesos; track a.route) {
+      <a class="acceso-card" [routerLink]="a.route" [attr.aria-label]="a.titulo">
+        <span class="acceso-icon">{{ a.icono }}</span>
+        <div>
+          <h3>{{ a.titulo }}</h3>
+          <p>{{ a.descripcion }}</p>
+        </div>
+        <span class="acceso-flecha" aria-hidden="true">→</span>
+      </a>
     }
   </div>
 </div>

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet, NavigationStart, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { DashboardService } from '../../core/services/dashboard.service';
 
 interface NavItem {
   label: string;
@@ -16,11 +17,18 @@ interface NavItem {
 })
 export class ShellComponent {
   authService = inject(AuthService);
+  private dashboardService = inject(DashboardService);
   menuAbierto = signal(false);
+  sucursalesConRetraso = signal(0);
 
   constructor() {
     inject(Router).events.subscribe(e => {
       if (e instanceof NavigationStart) this.menuAbierto.set(false);
+    });
+
+    this.dashboardService.getResumen().subscribe({
+      next: (r) => this.sucursalesConRetraso.set(r.conRetraso),
+      error: () => this.sucursalesConRetraso.set(0)
     });
   }
 
